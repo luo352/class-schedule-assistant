@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>班级课表助手</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #7B61FF;
+      --primary-light: #B693FD;
+      --primary-dark: #6366F1;
+      --primary-bg: #F5F3FF;
+      --accent: #4DC9D9;
+      --error: #FF6B6B;
+      --success: #34D399;
+      --warning: #FBBF24;
+      --surface: #FFFFFF;
+      --background: #FAFAFF;
+      --text-primary: #1F1B2E;
+      --text-secondary: #6B7280;
+      --text-muted: #9CA3AF;
+      --border: #E5E7EB;
+      --border-light: #F3F4F6;
+      --shadow-sm: 0 1px 3px rgba(123, 97, 255, 0.06);
+      --shadow-md: 0 4px 12px rgba(123, 97, 255, 0.08), 0 2px 4px rgba(123, 97, 255, 0.06);
+      --shadow-lg: 0 10px 25px rgba(123, 97, 255, 0.12), 0 4px 10px rgba(123, 97, 255, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --transition: all 0.2s ease;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: var(--background);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-light);
+    }
+    
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary-bg);
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: var(--transition);
+    }
+    
+    .back-btn:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateX(-2px);
+    }
+    
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(123, 97, 255, 0.3);
+    }
+    
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: var(--transition);
+    }
+    
+    .icon-btn:hover {
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+    
+    /* Main Content */
+    .main-content {
+      padding: 24px 0 40px;
+      min-height: calc(100vh - 60px);
+    }
+    
+    /* Card */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      transition: var(--transition);
+    }
+    
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(123, 97, 255, 0.25);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(123, 97, 255, 0.35);
+    }
+    
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    
+    .btn-secondary {
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+    
+    .btn-secondary:hover {
+      background: #EDE9FE;
+    }
+    
+    .btn-danger {
+      background: #FEF2F2;
+      color: var(--error);
+    }
+    
+    .btn-danger:hover {
+      background: #FEE2E2;
+    }
+    
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+    
+    .btn-ghost:hover {
+      background: var(--border-light);
+      color: var(--text-primary);
+    }
+    
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    
+    .btn-block {
+      width: 100%;
+    }
+    
+    /* Week Selector */
+    .week-selector {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+    
+    .week-nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary-bg);
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: var(--transition);
+    }
+    
+    .week-nav-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.05);
+    }
+    
+    .week-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    
+    .week-info {
+      text-align: center;
+    }
+    
+    .week-number {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+    
+    .week-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    
+    /* Schedule Grid */
+    .schedule-section {
+      margin-bottom: 24px;
+    }
+    
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .section-title-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--primary-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    
+    .schedule-grid {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+    
+    .schedule-header {
+      display: grid;
+      grid-template-columns: 80px repeat(7, 1fr);
+      background: var(--primary-bg);
+      border-bottom: 1px solid var(--border-light);
+    }
+    
+    .schedule-header-cell {
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    .schedule-header-cell:first-child {
+      border-right: 1px solid var(--border-light);
+    }
+    
+    .schedule-body {
+      display: grid;
+      grid-template-columns: 80px repeat(7, 1fr);
+    }
+    
+    .time-slot-cell {
+      padding: 16px 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-right: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .time-slot-cell:last-child {
+      border-bottom: none;
+    }
+    
+    .time-slot-label {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    .time-slot-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    
+    .schedule-cell {
+      border-right: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      min-height: 80px;
+      padding: 6px;
+      position: relative;
+    }
+    
+    .schedule-cell:last-child {
+      border-bottom: none;
+    }
+    
+    .schedule-cell:nth-child(7n) {
+      border-right: none;
+    }
+    
+    .course-card {
+      height: 100%;
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+      color: white;
+      font-size: 12px;
+    }
+    
+    .course-card:hover {
+      transform: scale(1.02);
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+    }
+    
+    .course-name {
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .course-teacher {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+    
+    .course-classroom {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: auto;
+    }
+    
+    /* Course List */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .course-item {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    
+    .course-item:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    
+    .course-item-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .course-color-dot {
+      width: 12px;
+      height: 48px;
+      border-radius: 6px;
+    }
+    
+    .course-item-info h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .course-item-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 16px;
+    }
+    
+    .course-item-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    
+    .empty-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--primary-bg) 0%, #F0F9FF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+    
+    .empty-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .empty-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      max-width: 280px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+    
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(20px) scale(0.95);
+      transition: var(--transition);
+    }
+    
+    .modal-overlay.active .modal {
+      transform: translateY(0) scale(1);
+    }
+    
+    .modal-header {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: var(--border-light);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: var(--transition);
+    }
+    
+    .modal-close:hover {
+      background: #E5E7EB;
+      color: var(--text-primary);
+    }
+    
+    .modal-body {
+      padding: 20px 24px 24px;
+    }
+    
+    /* Form */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+    
+    .form-label .required {
+      color: var(--error);
+      margin-left: 2px;
+    }
+    
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-family: inherit;
+      transition: var(--transition);
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+    
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(123, 97, 255, 0.1);
+    }
+    
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    .form-error {
+      color: var(--error);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    /* Week Picker */
+    .week-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    
+    .week-chip {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .week-chip:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+    
+    .week-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    
+    .week-picker-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    
+    /* Color Picker */
+    .color-picker {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .color-option {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: var(--transition);
+    }
+    
+    .color-option:hover {
+      transform: scale(1.1);
+    }
+    
+    .color-option.active {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+    }
+    
+    /* Detail Page */
+    .detail-section {
+      margin-bottom: 24px;
+    }
+    
+    .detail-section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .detail-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    
+    .detail-info-item {
+      background: var(--background);
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+    }
+    
+    .detail-info-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    
+    .detail-info-value {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    
+    /* Assignment & Exam Items */
+    .assignment-item,
+    .exam-item {
+      background: var(--background);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+    
+    .assignment-item:hover,
+    .exam-item:hover {
+      background: #F3F4F6;
+    }
+    
+    .assignment-left,
+    .exam-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+    
+    .assignment-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    
+    .assignment-checkbox:hover {
+      border-color: var(--primary);
+    }
+    
+    .assignment-checkbox.checked {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+    
+    .assignment-title.completed {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    
+    .assignment-title {
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    .assignment-deadline {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    
+    .assignment-deadline.overdue {
+      color: var(--error);
+      font-weight: 500;
+    }
+    
+    .exam-countdown {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #D97706;
+      font-weight: 500;
+      margin-top: 2px;
+      display: inline-block;
+    }
+    
+    .exam-countdown.urgent {
+      background: #FEE2E2;
+      color: var(--error);
+    }
+    
+    .item-actions {
+      display: flex;
+      gap: 6px;
+    }
+    
+    /* Settings Page */
+    .settings-card {
+      margin-bottom: 20px;
+    }
+    
+    .settings-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    
+    .settings-item:last-child {
+      border-bottom: none;
+    }
+    
+    .settings-label {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    
+    .settings-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    
+    .settings-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .toast {
+      background: var(--surface);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 280px;
+      border-left: 4px solid var(--success);
+      animation: slideIn 0.3s ease;
+    }
+    
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--error); }
+    .toast.warning { border-left-color: var(--warning); }
+    .toast.info { border-left-color: var(--primary); }
+    
+    .toast-icon {
+      font-size: 20px;
+    }
+    
+    .toast-message {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    /* Page transition */
+    .page {
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Share */
+    .share-section {
+      text-align: center;
+      padding: 20px 0;
+    }
+    
+    .share-link-box {
+      background: var(--background);
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--text-secondary);
+      word-break: break-all;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+    
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .app-container {
+        padding: 0 16px;
+      }
+      
+      .header-inner {
+        padding: 0 16px;
+      }
+      
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .schedule-header,
+      .schedule-body {
+        grid-template-columns: 60px repeat(7, 1fr);
+      }
+      
+      .time-slot-cell {
+        font-size: 10px;
+        padding: 12px 4px;
+      }
+      
+      .schedule-header-cell {
+        font-size: 11px;
+        padding: 10px 4px;
+      }
+      
+      .course-card {
+        font-size: 10px;
+        padding: 6px 4px;
+      }
+      
+      .course-name {
+        font-size: 11px;
+      }
+      
+      .detail-info-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .week-selector {
+        gap: 20px;
+        padding: 16px;
+      }
+      
+      .week-number {
+        font-size: 24px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      
+      .course-item-meta {
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast-container" class="toast-container"></div>
+  <div id="modal-container"></div>
+
+  <script>
+    // ========== Storage Utility ==========
+    const storage = {
+      get(key, defaultValue = null) {
+        try {
+          const item = localStorage.getItem(key);
+          if (item === null) return defaultValue;
+          return JSON.parse(item);
+        } catch (e) {
+          console.warn('storage get error:', e);
+          return defaultValue;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (e) {
+          console.warn('storage set error:', e);
+          return false;
+        }
+      },
+      remove(key) {
+        try {
+          localStorage.removeItem(key);
+          return true;
+        } catch (e) {
+          console.warn('storage remove error:', e);
+          return false;
+        }
+      }
+    };
+
+    // ========== Constants ==========
+    const COURSE_COLORS = [
+      '#7B61FF', '#4DC9D9', '#FF6B6B', '#34D399',
+      '#FBBF24', '#F472B6', '#60A5FA', '#A78BFA'
+    ];
+    
+    const TIME_SLOTS = [
+      { label: '第1-2节', time: '08:00-09:40' },
+      { label: '第3-4节', time: '10:00-11:40' },
+      { label: '第5-6节', time: '14:00-15:40' },
+      { label: '第7-8节', time: '16:00-17:40' },
+      { label: '第9-10节', time: '19:00-20:40' }
+    ];
+    
+    const WEEK_DAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+    // ========== State Management ==========
+    const AppState = {
+      courses: storage.get('classSchedule_courses', []),
+      assignments: storage.get('classSchedule_assignments', []),
+      exams: storage.get('classSchedule_exams', []),
+      settings: storage.get('classSchedule_settings', {
+        currentWeek: 1,
+        totalWeeks: 20,
+        semesterStartDate: new Date().toISOString().split('T')[0]
+      }),
+      currentPage: 'home',
+      currentCourseId: null,
+      listeners: new Set(),
+      
+      subscribe(listener) {
+        this.listeners.add(listener);
+        return () => this.listeners.delete(listener);
+      },
+      
+      notify() {
+        this.listeners.forEach(listener => listener());
+      },
+      
+      // Course methods
+      addCourse(course) {
+        const newCourse = {
+          ...course,
+          id: Date.now().toString(),
+          color: course.color || COURSE_COLORS[this.courses.length % COURSE_COLORS.length]
+        };
+        this.courses.push(newCourse);
+        storage.set('classSchedule_courses', this.courses);
+        this.notify();
+        return newCourse;
+      },
+      
+      updateCourse(id, updates) {
+        const index = this.courses.findIndex(c => c.id === id);
+        if (index !== -1) {
+          this.courses[index] = { ...this.courses[index], ...updates };
+          storage.set('classSchedule_courses', this.courses);
+          this.notify();
+        }
+      },
+      
+      deleteCourse(id) {
+        this.courses = this.courses.filter(c => c.id !== id);
+        this.assignments = this.assignments.filter(a => a.courseId !== id);
+        this.exams = this.exams.filter(e => e.courseId !== id);
+        storage.set('classSchedule_courses', this.courses);
+        storage.set('classSchedule_assignments', this.assignments);
+        storage.set('classSchedule_exams', this.exams);
+        this.notify();
+      },
+      
+      getCourseById(id) {
+        return this.courses.find(c => c.id === id);
+      },
+      
+      // Assignment methods
+      addAssignment(assignment) {
+        const newAssignment = {
+          ...assignment,
+          id: Date.now().toString(),
+          isCompleted: false
+        };
+        this.assignments.push(newAssignment);
+        storage.set('classSchedule_assignments', this.assignments);
+        this.notify();
+        return newAssignment;
+      },
+      
+      updateAssignment(id, updates) {
+        const index = this.assignments.findIndex(a => a.id === id);
+        if (index !== -1) {
+          this.assignments[index] = { ...this.assignments[index], ...updates };
+          storage.set('classSchedule_assignments', this.assignments);
+          this.notify();
+        }
+      },
+      
+      deleteAssignment(id) {
+        this.assignments = this.assignments.filter(a => a.id !== id);
+        storage.set('classSchedule_assignments', this.assignments);
+        this.notify();
+      },
+      
+      // Exam methods
+      addExam(exam) {
+        const newExam = {
+          ...exam,
+          id: Date.now().toString()
+        };
+        this.exams.push(newExam);
+        storage.set('classSchedule_exams', this.exams);
+        this.notify();
+        return newExam;
+      },
+      
+      deleteExam(id) {
+        this.exams = this.exams.filter(e => e.id !== id);
+        storage.set('classSchedule_exams', this.exams);
+        this.notify();
+      },
+      
+      // Settings methods
+      setCurrentWeek(week) {
+        week = Math.max(1, Math.min(this.settings.totalWeeks, parseInt(week) || 1));
+        this.settings.currentWeek = week;
+        storage.set('classSchedule_settings', this.settings);
+        this.notify();
+      },
+      
+      setTotalWeeks(weeks) {
+        const num = Math.max(1, Math.min(30, parseInt(weeks, 10) || 20));
+        this.settings.totalWeeks = num;
+        this.settings.currentWeek = Math.min(this.settings.currentWeek, num);
+        storage.set('classSchedule_settings', this.settings);
+        this.notify();
+      },
+      
+      // Navigation
+      navigate(page, params = {}) {
+        this.currentPage = page;
+        if (params.courseId) this.currentCourseId = params.courseId;
+        window.location.hash = page + (params.courseId ? '/' + params.courseId : '');
+        this.notify();
+      },
+      
+      initFromHash() {
+        const hash = window.location.hash.slice(1);
+        if (!hash) {
+          this.currentPage = 'home';
+          return;
+        }
+        const parts = hash.split('/');
+        this.currentPage = parts[0] || 'home';
+        if (parts[0] === 'course' && parts[1]) {
+          this.currentCourseId = parts[1];
+        }
+      }
+    };
+
+    // ========== Toast ==========
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      const icons = {
+        success: '✓',
+        error: '✕',
+        warning: '⚠',
+        info: 'ℹ'
+      };
+      
+      toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || 'ℹ'}</span>
+        <span class="toast-message">${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ========== Modal System ==========
+    let currentModal = null;
+    
+    function openModal(content) {
+      const container = document.getElementById('modal-container');
+      container.innerHTML = `
+        <div class="modal-overlay active" id="modal-overlay">
+          <div class="modal">
+            ${content}
+          </div>
+        </div>
+      `;
+      
+      const overlay = document.getElementById('modal-overlay');
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+      });
+      
+      currentModal = overlay;
+    }
+    
+    function closeModal() {
+      if (currentModal) {
+        currentModal.classList.remove('active');
+        setTimeout(() => {
+          document.getElementById('modal-container').innerHTML = '';
+          currentModal = null;
+        }, 200);
+      }
+    }
+
+    // ========== Validation ==========
+    function validateCourseForm(data) {
+      const errors = {};
+      
+      if (!data.name || !data.name.trim()) {
+        errors.name = '课程名称不能为空';
+      } else if (data.name.length > 50) {
+        errors.name = '课程名称不能超过50个字符';
+      }
+      
+      if (!data.teacher || !data.teacher.trim()) {
+        errors.teacher = '教师姓名不能为空';
+      } else if (data.teacher.length > 20) {
+        errors.teacher = '教师姓名不能超过20个字符';
+      }
+      
+      if (!data.classroom || !data.classroom.trim()) {
+        errors.classroom = '教室不能为空';
+      } else if (data.classroom.length > 30) {
+        errors.classroom = '教室不能超过30个字符';
+      }
+      
+      if (!data.weeks || data.weeks.length === 0) {
+        errors.weeks = '请至少选择一个周次';
+      }
+      
+      return errors;
+    }
+    
+    function validateAssignment(data) {
+      const errors = {};
+      if (!data.title || !data.title.trim()) {
+        errors.title = '作业标题不能为空';
+      } else if (data.title.length > 100) {
+        errors.title = '作业标题不能超过100个字符';
+      }
+      if (!data.deadline) {
+        errors.deadline = '请选择截止日期';
+      }
+      return errors;
+    }
+    
+    function validateExam(data) {
+      const errors = {};
+      if (!data.title || !data.title.trim()) {
+        errors.title = '考试名称不能为空';
+      } else if (data.title.length > 50) {
+        errors.title = '考试名称不能超过50个字符';
+      }
+      if (!data.examDate) {
+        errors.examDate = '请选择考试日期';
+      }
+      if (!data.location || !data.location.trim()) {
+        errors.location = '考试地点不能为空';
+      } else if (data.location.length > 50) {
+        errors.location = '考试地点不能超过50个字符';
+      }
+      return errors;
+    }
+
+    // ========== Date Utilities ==========
+    function daysUntil(dateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr);
+      target.setHours(0, 0, 0, 0);
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+    
+    function isOverdue(dateStr) {
+      return daysUntil(dateStr) < 0;
+    }
+
+    // ========== Page Renderers ==========
+    
+    function renderHeader(title, options = {}) {
+      const { showBack = false, showBrand = false, rightActions = [] } = options;
+      
+      return `
+        <header class="header">
+          <div class="header-inner">
+            <div class="header-left">
+              ${showBack ? `<button class="back-btn" onclick="AppState.navigate('home')">←</button>` : ''}
+              ${showBrand ? `
+                <div class="brand">
+                  <div class="brand-icon">📅</div>
+                  <span class="brand-title">${title}</span>
+                </div>
+              ` : `<h1 style="font-size:18px;font-weight:700;">${title}</h1>`}
+            </div>
+            <div class="header-actions">
+              ${rightActions.map(action => `
+                <button class="icon-btn" onclick="${action.onClick}" title="${action.title}">${action.icon}</button>
+              `).join('')}
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderHomePage() {
+      const { courses, settings, assignments, exams } = AppState;
+      const currentWeekCourses = courses.filter(c => 
+        c.weeks && c.weeks.includes(settings.currentWeek)
+      );
+      
+      const upcomingExams = exams
+        .filter(e => daysUntil(e.examDate) >= 0)
+        .sort((a, b) => daysUntil(a.examDate) - daysUntil(b.examDate))
+        .slice(0, 3);
+      
+      const pendingAssignments = assignments
+        .filter(a => !a.isCompleted)
+        .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+        .slice(0, 3);
+      
+      const stats = {
+        courseCount: currentWeekCourses.length,
+        assignmentCount: assignments.filter(a => !a.isCompleted).length,
+        examCount: exams.filter(e => daysUntil(e.examDate) >= 0).length,
+        completedAssignments: assignments.filter(a => a.isCompleted).length
+      };
+      
+      return `
+        <div class="page">
+          ${renderHeader('班级课表助手', {
+            showBrand: true,
+            rightActions: [
+              { icon: '⚙', title: '设置', onClick: "AppState.navigate('settings')" },
+              { icon: '📝', title: '管理', onClick: "AppState.navigate('manage')" },
+              { icon: '📤', title: '分享', onClick: "AppState.navigate('share')" }
+            ]
+          })}
+          <div class="main-content app-container">
+            <!-- Week Selector -->
+            <div class="week-selector">
+              <button class="week-nav-btn" onclick="AppState.setCurrentWeek(${settings.currentWeek - 1})" ${settings.currentWeek === 1 ? 'disabled' : ''}>←</button>
+              <div class="week-info">
+                <div class="week-number">第 ${settings.currentWeek} 周</div>
+                <div class="week-label">共 ${settings.totalWeeks} 周</div>
+              </div>
+              <button class="week-nav-btn" onclick="AppState.setCurrentWeek(${settings.currentWeek + 1})" ${settings.currentWeek === settings.totalWeeks ? 'disabled' : ''}>→</button>
+            </div>
+            
+            <!-- Stats -->
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value">${stats.courseCount}</div>
+                <div class="stat-label">本周课程</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${stats.assignmentCount}</div>
+                <div class="stat-label">待完成作业</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${stats.examCount}</div>
+                <div class="stat-label">即将考试</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${stats.completedAssignments}</div>
+                <div class="stat-label">已完成作业</div>
+              </div>
+            </div>
+            
+            <!-- Schedule Grid -->
+            <div class="schedule-section">
+              <div class="section-title">
+                <span class="section-title-icon">📆</span>
+                本周课表
+              </div>
+              ${renderScheduleGrid(currentWeekCourses)}
+            </div>
+            
+            ${currentWeekCourses.length === 0 && courses.length === 0 ? `
+              <div class="card" style="text-align:center;margin-top:24px;">
+                <div class="empty-state">
+                  <div class="empty-icon">📚</div>
+                  <h3 class="empty-title">还没有添加课程</h3>
+                  <p class="empty-desc">点击下方按钮开始添加您的课程，开启高效学习之旅</p>
+                  <button class="btn btn-primary" onclick="openCourseForm()">+ 添加课程</button>
+                </div>
+              </div>
+            ` : ''}
+            
+            <!-- Upcoming Exams -->
+            ${upcomingExams.length > 0 ? `
+              <div class="schedule-section" style="margin-top:24px;">
+                <div class="section-title">
+                  <span class="section-title-icon">📝</span>
+                  即将到来的考试
+                </div>
+                <div class="card">
+                  ${upcomingExams.map(exam => {
+                    const course = AppState.getCourseById(exam.courseId);
+                    const days = daysUntil(exam.examDate);
+                    const isUrgent = days <= 7;
+                    return `
+                      <div class="exam-item" style="cursor:pointer;" onclick="AppState.navigate('course', { courseId: '${exam.courseId}' })">
+                        <div class="exam-left">
+                          <div style="width:4px;height:40px;border-radius:2px;background:${course?.color || '#7B61FF'};"></div>
+                          <div>
+                            <div style="font-weight:500;">${exam.title}</div>
+                            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                              ${course?.name || ''} · ${exam.location}
+                            </div>
+                          </div>
+                        </div>
+                        <span class="exam-countdown ${isUrgent ? 'urgent' : ''}">
+                          ${days === 0 ? '今天' : days + '天后'}
+                        </span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+            
+            <!-- Pending Assignments -->
+            ${pendingAssignments.length > 0 ? `
+              <div class="schedule-section" style="margin-top:24px;">
+                <div class="section-title">
+                  <span class="section-title-icon">📋</span>
+                  待完成作业
+                </div>
+                <div class="card">
+                  ${pendingAssignments.map(assignment => {
+                    const course = AppState.getCourseById(assignment.courseId);
+                    const overdue = isOverdue(assignment.deadline);
+                    return `
+                      <div class="assignment-item">
+                        <div class="assignment-left">
+                          <div class="assignment-checkbox" onclick="toggleAssignment('${assignment.id}')"></div>
+                          <div>
+                            <div class="assignment-title">${assignment.title}</div>
+                            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                              ${course?.name || ''} · 截止: 
+                              <span class="${overdue ? 'assignment-deadline overdue' : 'assignment-deadline'}">
+                                ${assignment.deadline}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderScheduleGrid(weekCourses) {
+      let html = `
+        <div class="schedule-grid">
+          <div class="schedule-header">
+            <div class="schedule-header-cell">节次</div>
+            ${WEEK_DAYS.map(day => `<div class="schedule-header-cell">${day}</div>`).join('')}
+          </div>
+          <div class="schedule-body">
+      `;
+      
+      TIME_SLOTS.forEach((slot, slotIndex) => {
+        html += `<div class="time-slot-cell">
+          <div class="time-slot-label">${slot.label}</div>
+          <div class="time-slot-time">${slot.time}</div>
+        </div>`;
+        
+        WEEK_DAYS.forEach((day, dayIndex) => {
+          const course = weekCourses.find(c => 
+            c.dayOfWeek === dayIndex && c.timeSlot === slotIndex
+          );
+          
+          html += `<div class="schedule-cell">`;
+          
+          if (course) {
+            html += `
+              <div class="course-card" style="background:${course.color};" onclick="AppState.navigate('course', { courseId: '${course.id}' })">
+                <div class="course-name">${course.name}</div>
+                <div class="course-teacher">${course.teacher}</div>
+                <div class="course-classroom">${course.classroom}</div>
+              </div>
+            `;
+          }
+          
+          html += `</div>`;
+        });
+      });
+      
+      html += `
+          </div>
+        </div>
+      `;
+      
+      return html;
+    }
+
+    function renderManagePage() {
+      const { courses, settings } = AppState;
+      
+      return `
+        <div class="page">
+          ${renderHeader('课程管理', {
+            showBack: true,
+            rightActions: [
+              { icon: '+', title: '添加课程', onClick: 'openCourseForm()' }
+            ]
+          })}
+          <div class="main-content app-container">
+            <!-- Settings Card -->
+            <div class="card settings-card">
+              <div class="settings-item">
+                <div>
+                  <div class="settings-label">学期总周数</div>
+                  <div class="settings-desc">设置本学期的总周数（1-30周）</div>
+                </div>
+                <div class="settings-control">
+                  <input 
+                    type="number" 
+                    min="1" 
+                    max="30" 
+                    value="${settings.totalWeeks}"
+                    onchange="handleTotalWeeksChange(this.value)"
+                    class="form-input"
+                    style="width:80px;text-align:center;"
+                  />
+                  <span style="color:var(--text-secondary);">周</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Course List -->
+            <div class="section-title" style="margin-top:8px;">
+              <span class="section-title-icon">📚</span>
+              课程列表 (${courses.length})
+            </div>
+            
+            ${courses.length === 0 ? `
+              <div class="card">
+                <div class="empty-state">
+                  <div class="empty-icon">📖</div>
+                  <h3 class="empty-title">暂无课程</h3>
+                  <p class="empty-desc">点击右上角的 + 按钮添加您的第一门课程</p>
+                  <button class="btn btn-primary" onclick="openCourseForm()">+ 添加课程</button>
+                </div>
+              </div>
+            ` : `
+              <div class="course-list">
+                ${courses.map(course => `
+                  <div class="course-item" onclick="AppState.navigate('course', { courseId: '${course.id}' })">
+                    <div class="course-item-left">
+                      <div class="course-color-dot" style="background:${course.color};"></div>
+                      <div class="course-item-info">
+                        <h3>${course.name}</h3>
+                        <div class="course-item-meta">
+                          <span>👨‍🏫 ${course.teacher}</span>
+                          <span>📍 ${course.classroom}</span>
+                          <span>📅 ${WEEK_DAYS[course.dayOfWeek]} ${TIME_SLOTS[course.timeSlot]?.label || ''}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="course-item-actions" onclick="event.stopPropagation()">
+                      <button class="btn btn-secondary btn-sm" onclick="openCourseForm('${course.id}')">编辑</button>
+                      <button class="btn btn-danger btn-sm" onclick="handleDeleteCourse('${course.id}')">删除</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCourseDetailPage() {
+      const course = AppState.getCourseById(AppState.currentCourseId);
+      
+      if (!course) {
+        return `
+          <div class="page">
+            ${renderHeader('课程不存在', { showBack: true })}
+            <div class="main-content app-container">
+              <div class="card" style="text-align:center;padding:60px 20px;">
+                <div class="empty-icon" style="margin:0 auto 20px;">❓</div>
+                <h3 class="empty-title">课程不存在</h3>
+                <p class="empty-desc">该课程可能已被删除</p>
+                <button class="btn btn-primary" onclick="AppState.navigate('home')">返回首页</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      
+      const courseAssignments = AppState.assignments.filter(a => a.courseId === course.id);
+      const courseExams = AppState.exams.filter(e => e.courseId === course.id);
+      
+      return `
+        <div class="page">
+          ${renderHeader(course.name, {
+            showBack: true,
+            rightActions: [
+              { icon: '✏', title: '编辑', onClick: `openCourseForm('${course.id}')` },
+              { icon: '🗑', title: '删除', onclick: `handleDeleteCourse('${course.id}')` }
+            ]
+          })}
+          <div class="main-content app-container">
+            <!-- Course Info -->
+            <div class="card detail-section">
+              <div class="detail-section-title">
+                <span style="display:flex;align-items:center;gap:10px;">
+                  <span class="section-title-icon">📘</span>
+                  课程信息
+                </span>
+              </div>
+              <div class="detail-info-grid">
+                <div class="detail-info-item">
+                  <div class="detail-info-label">课程名称</div>
+                  <div class="detail-info-value">${course.name}</div>
+                </div>
+                <div class="detail-info-item">
+                  <div class="detail-info-label">授课教师</div>
+                  <div class="detail-info-value">${course.teacher}</div>
+                </div>
+                <div class="detail-info-item">
+                  <div class="detail-info-label">上课教室</div>
+                  <div class="detail-info-value">${course.classroom}</div>
+                </div>
+                <div class="detail-info-item">
+                  <div class="detail-info-label">上课时间</div>
+                  <div class="detail-info-value">${WEEK_DAYS[course.dayOfWeek]} ${TIME_SLOTS[course.timeSlot]?.label || ''}</div>
+                </div>
+                <div class="detail-info-item">
+                  <div class="detail-info-label">上课周次</div>
+                  <div class="detail-info-value">第 ${course.weeks?.join(', ') || '-'} 周</div>
+                </div>
+                <div class="detail-info-item">
+                  <div class="detail-info-label">课程颜色</div>
+                  <div class="detail-info-value">
+                    <span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${course.color};vertical-align:middle;margin-right:8px;"></span>
+                    课程标识色
+                  </div>
+                </div>
+              </div>
+              ${course.notes ? `
+                <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-light);">
+                  <div class="detail-info-label">备注</div>
+                  <div style="margin-top:6px;color:var(--text-secondary);font-size:14px;">${course.notes}</div>
+                </div>
+              ` : ''}
+            </div>
+            
+            <!-- Assignments -->
+            <div class="card detail-section">
+              <div class="detail-section-title">
+                <span style="display:flex;align-items:center;gap:10px;">
+                  <span class="section-title-icon">📋</span>
+                  作业 (${courseAssignments.length})
+                </span>
+                <button class="btn btn-secondary btn-sm" onclick="openAssignmentForm('${course.id}')">+ 添加</button>
+              </div>
+              ${courseAssignments.length === 0 ? `
+                <div style="text-align:center;padding:30px 20px;color:var(--text-muted);">
+                  暂无作业
+                </div>
+              ` : `
+                ${courseAssignments.map(a => {
+                  const overdue = isOverdue(a.deadline);
+                  return `
+                    <div class="assignment-item">
+                      <div class="assignment-left">
+                        <div class="assignment-checkbox ${a.isCompleted ? 'checked' : ''}" onclick="toggleAssignment('${a.id}')">
+                          ${a.isCompleted ? '✓' : ''}
+                        </div>
+                        <div>
+                          <div class="assignment-title ${a.isCompleted ? 'completed' : ''}">${a.title}</div>
+                          <div class="assignment-deadline ${overdue && !a.isCompleted ? 'overdue' : ''}">
+                            截止: ${a.deadline}
+                            ${overdue && !a.isCompleted ? '（已逾期）' : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="item-actions">
+                        <button class="btn btn-ghost btn-sm" onclick="deleteAssignment('${a.id}')">删除</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              `}
+            </div>
+            
+            <!-- Exams -->
+            <div class="card detail-section">
+              <div class="detail-section-title">
+                <span style="display:flex;align-items:center;gap:10px;">
+                  <span class="section-title-icon">📝</span>
+                  考试 (${courseExams.length})
+                </span>
+                <button class="btn btn-secondary btn-sm" onclick="openExamForm('${course.id}')">+ 添加</button>
+              </div>
+              ${courseExams.length === 0 ? `
+                <div style="text-align:center;padding:30px 20px;color:var(--text-muted);">
+                  暂无考试安排
+                </div>
+              ` : `
+                ${courseExams.map(e => {
+                  const days = daysUntil(e.examDate);
+                  const isUrgent = days <= 7 && days >= 0;
+                  return `
+                    <div class="exam-item">
+                      <div class="exam-left">
+                        <div style="width:4px;height:40px;border-radius:2px;background:var(--primary);"></div>
+                        <div>
+                          <div style="font-weight:500;">${e.title}</div>
+                          <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                            ${e.examDate} · ${e.location}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="item-actions">
+                        ${days >= 0 ? `
+                          <span class="exam-countdown ${isUrgent ? 'urgent' : ''}">
+                            ${days === 0 ? '今天' : days + '天'}
+                          </span>
+                        ` : ''}
+                        <button class="btn btn-ghost btn-sm" onclick="deleteExam('${e.id}')">删除</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettingsPage() {
+      const { settings } = AppState;
+      
+      return `
+        <div class="page">
+          ${renderHeader('设置', { showBack: true })}
+          <div class="main-content app-container">
+            <div class="card settings-card">
+              <div class="settings-item">
+                <div>
+                  <div class="settings-label">当前周次</div>
+                  <div class="settings-desc">快速跳转到指定周次</div>
+                </div>
+                <div class="settings-control">
+                  <select 
+                    class="form-select"
+                    style="width:100px;"
+                    onchange="AppState.setCurrentWeek(this.value)"
+                  >
+                    ${Array.from({ length: settings.totalWeeks }, (_, i) => i + 1).map(w => 
+                      `<option value="${w}" ${w === settings.currentWeek ? 'selected' : ''}>第${w}周</option>`
+                    ).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card settings-card">
+              <div class="detail-section-title" style="margin-bottom:0;">
+                数据管理
+              </div>
+              <div class="settings-item">
+                <div>
+                  <div class="settings-label">导出数据</div>
+                  <div class="settings-desc">将所有课程、作业、考试数据导出为JSON文件</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="exportData()">导出</button>
+              </div>
+              <div class="settings-item">
+                <div>
+                  <div class="settings-label">导入数据</div>
+                  <div class="settings-desc">从JSON文件导入数据（将覆盖现有数据）</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-file').click()">导入</button>
+                <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)" />
+              </div>
+              <div class="settings-item">
+                <div>
+                  <div class="settings-label">清空数据</div>
+                  <div class="settings-desc">删除所有课程、作业和考试数据</div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="clearAllData()">清空</button>
+              </div>
+            </div>
+            
+            <div class="card settings-card">
+              <div class="detail-section-title" style="margin-bottom:0;">
+                关于
+              </div>
+              <div class="settings-item">
+                <div class="settings-label">班级课表助手</div>
+                <div style="color:var(--text-muted);font-size:13px;">v1.0.0</div>
+              </div>
+              <div style="padding-top:0;padding-bottom:16px;color:var(--text-secondary);font-size:13px;line-height:1.8;">
+                一个简洁高效的班级课表管理工具<br/>
+                支持课表管理、作业提醒、考试倒计时<br/>
+                数据本地存储，安全可靠
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSharePage() {
+      const { courses } = AppState;
+      
+      const shareData = encodeURIComponent(JSON.stringify(courses));
+      const shareLink = window.location.origin + window.location.pathname + '#/?data=' + shareData;
+      
+      return `
+        <div class="page">
+          ${renderHeader('分享课表', { showBack: true })}
+          <div class="main-content app-container">
+            <div class="card">
+              <div class="section-title" style="margin-top:0;">
+                <span class="section-title-icon">📤</span>
+                分享我的课表
+              </div>
+              <p style="color:var(--text-secondary);margin-bottom:20px;font-size:14px;">
+                将以下链接分享给同学，他们就可以看到你的课程安排啦~
+              </p>
+              <div class="share-link-box">${shareLink}</div>
+              <div style="display:flex;gap:12px;">
+                <button class="btn btn-primary" onclick="copyShareLink()" style="flex:1;">📋 复制链接</button>
+                <button class="btn btn-secondary" onclick="AppState.navigate('home')">返回</button>
+              </div>
+            </div>
+            
+            ${courses.length > 0 ? `
+              <div class="card" style="margin-top:20px;">
+                <div class="section-title" style="margin-top:0;">
+                  <span class="section-title-icon">📚</span>
+                  课表预览 (${courses.length}门课程)
+                </div>
+                <div class="course-list">
+                  ${courses.map(course => `
+                    <div class="course-item">
+                      <div class="course-item-left">
+                        <div class="course-color-dot" style="background:${course.color};"></div>
+                        <div class="course-item-info">
+                          <h3>${course.name}</h3>
+                          <div class="course-item-meta">
+                            <span>👨‍🏫 ${course.teacher}</span>
+                            <span>📍 ${course.classroom}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // ========== Form Modals ==========
+    
+    function openCourseForm(courseId = null) {
+      const isEdit = !!courseId;
+      const course = isEdit ? AppState.getCourseById(courseId) : null;
+      const { settings } = AppState;
+      
+      const formData = course ? {
+        name: course.name,
+        teacher: course.teacher,
+        classroom: course.classroom,
+        dayOfWeek: course.dayOfWeek,
+        timeSlot: course.timeSlot,
+        weeks: [...(course.weeks || [])],
+        color: course.color,
+        notes: course.notes || ''
+      } : {
+        name: '',
+        teacher: '',
+        classroom: '',
+        dayOfWeek: 0,
+        timeSlot: 0,
+        weeks: [],
+        color: COURSE_COLORS[AppState.courses.length % COURSE_COLORS.length],
+        notes: ''
+      };
+      
+      const weeksHtml = Array.from({ length: settings.totalWeeks }, (_, i) => i + 1)
+        .map(w => `
+          <span class="week-chip ${formData.weeks.includes(w) ? 'active' : ''}" 
+                onclick="toggleWeekChip(this, ${w})">${w}</span>
+        `).join('');
+      
+      const colorsHtml = COURSE_COLORS.map(c => `
+        <span class="color-option ${c === formData.color ? 'active' : ''}" 
+              style="background:${c};"
+              onclick="selectColor(this, '${c}')"></span>
+      `).join('');
+      
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">${isEdit ? '编辑课程' : '添加课程'}</h2>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <form id="course-form" onsubmit="submitCourseForm(event, '${courseId || ''}')">
+            <div class="form-group">
+              <label class="form-label">课程名称<span class="required">*</span></label>
+              <input type="text" class="form-input" name="name" value="${formData.name}" placeholder="请输入课程名称" maxlength="50" />
+              <div class="form-error" id="error-name"></div>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">教师<span class="required">*</span></label>
+                <input type="text" class="form-input" name="teacher" value="${formData.teacher}" placeholder="教师姓名" maxlength="20" />
+                <div class="form-error" id="error-teacher"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">教室<span class="required">*</span></label>
+                <input type="text" class="form-input" name="classroom" value="${formData.classroom}" placeholder="教室位置" maxlength="30" />
+                <div class="form-error" id="error-classroom"></div>
+              </div>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">星期<span class="required">*</span></label>
+                <select class="form-select" name="dayOfWeek">
+                  ${WEEK_DAYS.map((day, i) => 
+                    `<option value="${i}" ${i === formData.dayOfWeek ? 'selected' : ''}>${day}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">节次<span class="required">*</span></label>
+                <select class="form-select" name="timeSlot">
+                  ${TIME_SLOTS.map((slot, i) => 
+                    `<option value="${i}" ${i === formData.timeSlot ? 'selected' : ''}>${slot.label}</option>`
+                  ).join('')}
+                </select>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">上课周次<span class="required">*</span></label>
+              <div class="week-picker-actions">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="selectAllWeeks()">全选</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="clearWeeks()">清空</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="selectOddWeeks()">单周</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="selectEvenWeeks()">双周</button>
+              </div>
+              <div class="week-picker" id="week-picker">
+                ${weeksHtml}
+              </div>
+              <div class="form-error" id="error-weeks"></div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">课程颜色</label>
+              <div class="color-picker" id="color-picker">
+                ${colorsHtml}
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">备注</label>
+              <textarea class="form-textarea" name="notes" placeholder="课程备注信息（选填）" maxlength="200">${formData.notes}</textarea>
+            </div>
+            
+            <div style="display:flex;gap:12px;margin-top:24px;">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()" style="flex:1;">取消</button>
+              <button type="submit" class="btn btn-primary" style="flex:1;">${isEdit ? '保存修改' : '添加课程'}</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+    
+    function toggleWeekChip(el, week) {
+      el.classList.toggle('active');
+    }
+    
+    function getSelectedWeeks() {
+      const chips = document.querySelectorAll('#week-picker .week-chip.active');
+      return Array.from(chips).map(c => parseInt(c.textContent));
+    }
+    
+    function selectAllWeeks() {
+      document.querySelectorAll('#week-picker .week-chip').forEach(c => c.classList.add('active'));
+    }
+    
+    function clearWeeks() {
+      document.querySelectorAll('#week-picker .week-chip').forEach(c => c.classList.remove('active'));
+    }
+    
+    function selectOddWeeks() {
+      clearWeeks();
+      document.querySelectorAll('#week-picker .week-chip').forEach((c, i) => {
+        if ((i + 1) % 2 === 1) c.classList.add('active');
+      });
+    }
+    
+    function selectEvenWeeks() {
+      clearWeeks();
+      document.querySelectorAll('#week-picker .week-chip').forEach((c, i) => {
+        if ((i + 1) % 2 === 0) c.classList.add('active');
+      });
+    }
+    
+    function selectColor(el, color) {
+      document.querySelectorAll('#color-picker .color-option').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+    
+    function getSelectedColor() {
+      const active = document.querySelector('#color-picker .color-option.active');
+      return active ? active.style.background : COURSE_COLORS[0];
+    }
+    
+    function submitCourseForm(e, courseId) {
+      e.preventDefault();
+      
+      const form = e.target;
+      const formData = {
+        name: form.name.value.trim(),
+        teacher: form.teacher.value.trim(),
+        classroom: form.classroom.value.trim(),
+        dayOfWeek: parseInt(form.dayOfWeek.value),
+        timeSlot: parseInt(form.timeSlot.value),
+        weeks: getSelectedWeeks().sort((a, b) => a - b),
+        color: getSelectedColor(),
+        notes: form.notes.value.trim()
+      };
+      
+      // Clear errors
+      document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+      
+      const errors = validateCourseForm(formData);
+      
+      if (Object.keys(errors).length > 0) {
+        Object.entries(errors).forEach(([field, msg]) => {
+          const errorEl = document.getElementById('error-' + field);
+          if (errorEl) errorEl.textContent = msg;
+        });
+        return;
+      }
+      
+      if (courseId) {
+        AppState.updateCourse(courseId, formData);
+        showToast('课程已更新');
+      } else {
+        AppState.addCourse(formData);
+        showToast('课程添加成功');
+      }
+      
+      closeModal();
+    }
+    
+    function openAssignmentForm(courseId) {
+      const today = new Date().toISOString().split('T')[0];
+      
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">添加作业</h2>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <form onsubmit="submitAssignmentForm(event, '${courseId}')">
+            <div class="form-group">
+              <label class="form-label">作业标题<span class="required">*</span></label>
+              <input type="text" class="form-input" name="title" placeholder="请输入作业标题" maxlength="100" />
+              <div class="form-error" id="error-assignment-title"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">截止日期<span class="required">*</span></label>
+              <input type="date" class="form-input" name="deadline" value="${today}" />
+              <div class="form-error" id="error-assignment-deadline"></div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:24px;">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()" style="flex:1;">取消</button>
+              <button type="submit" class="btn btn-primary" style="flex:1;">添加</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+    
+    function submitAssignmentForm(e, courseId) {
+      e.preventDefault();
+      
+      const form = e.target;
+      const data = {
+        courseId,
+        title: form.title.value.trim(),
+        deadline: form.deadline.value
+      };
+      
+      document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+      
+      const errors = validateAssignment(data);
+      
+      if (Object.keys(errors).length > 0) {
+        Object.entries(errors).forEach(([field, msg]) => {
+          const errorEl = document.getElementById('error-assignment-' + field);
+          if (errorEl) errorEl.textContent = msg;
+        });
+        return;
+      }
+      
+      AppState.addAssignment(data);
+      showToast('作业添加成功');
+      closeModal();
+    }
+    
+    function toggleAssignment(id) {
+      const assignment = AppState.assignments.find(a => a.id === id);
+      if (assignment) {
+        AppState.updateAssignment(id, { isCompleted: !assignment.isCompleted });
+        if (!assignment.isCompleted) {
+          showToast('作业已完成 🎉');
+        }
+      }
+    }
+    
+    function deleteAssignment(id) {
+      if (confirm('确定要删除这个作业吗？')) {
+        AppState.deleteAssignment(id);
+        showToast('作业已删除');
+      }
+    }
+    
+    function openExamForm(courseId) {
+      const today = new Date().toISOString().split('T')[0];
+      
+      openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">添加考试</h2>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <form onsubmit="submitExamForm(event, '${courseId}')">
+            <div class="form-group">
+              <label class="form-label">考试名称<span class="required">*</span></label>
+              <input type="text" class="form-input" name="title" placeholder="如：期中考试、期末考" maxlength="50" />
+              <div class="form-error" id="error-exam-title"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">考试日期<span class="required">*</span></label>
+                <input type="date" class="form-input" name="examDate" value="${today}" />
+                <div class="form-error" id="error-exam-examDate"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">考试地点<span class="required">*</span></label>
+                <input type="text" class="form-input" name="location" placeholder="教室位置" maxlength="50" />
+                <div class="form-error" id="error-exam-location"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:24px;">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()" style="flex:1;">取消</button>
+              <button type="submit" class="btn btn-primary" style="flex:1;">添加</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+    
+    function submitExamForm(e, courseId) {
+      e.preventDefault();
+      
+      const form = e.target;
+      const data = {
+        courseId,
+        title: form.title.value.trim(),
+        examDate: form.examDate.value,
+        location: form.location.value.trim()
+      };
+      
+      document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+      
+      const errors = validateExam(data);
+      
+      if (Object.keys(errors).length > 0) {
+        Object.entries(errors).forEach(([field, msg]) => {
+          const errorEl = document.getElementById('error-exam-' + field);
+          if (errorEl) errorEl.textContent = msg;
+        });
+        return;
+      }
+      
+      AppState.addExam(data);
+      showToast('考试添加成功');
+      closeModal();
+    }
+    
+    function deleteExam(id) {
+      if (confirm('确定要删除这个考试安排吗？')) {
+        AppState.deleteExam(id);
+        showToast('考试已删除');
+      }
+    }
+    
+    function handleDeleteCourse(id) {
+      const course = AppState.getCourseById(id);
+      if (!course) return;
+      
+      if (confirm(`确定删除课程"${course.name}"吗？\n相关的作业和考试也会被一并删除。`)) {
+        AppState.deleteCourse(id);
+        showToast('课程已删除');
+        if (AppState.currentPage === 'course') {
+          AppState.navigate('manage');
+        }
+      }
+    }
+    
+    function handleTotalWeeksChange(value) {
+      AppState.setTotalWeeks(value);
+      showToast('总周数已更新');
+    }
+
+    // ========== Data Import/Export ==========
+    
+    function exportData() {
+      const data = {
+        courses: AppState.courses,
+        assignments: AppState.assignments,
+        exams: AppState.exams,
+        settings: AppState.settings,
+        exportDate: new Date().toISOString()
+      };
+      
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `课表数据_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('数据导出成功');
+    }
+    
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          
+          if (!confirm('导入数据将覆盖现有数据，确定继续吗？')) {
+            event.target.value = '';
+            return;
+          }
+          
+          if (data.courses) {
+            AppState.courses = data.courses;
+            storage.set('classSchedule_courses', AppState.courses);
+          }
+          if (data.assignments) {
+            AppState.assignments = data.assignments;
+            storage.set('classSchedule_assignments', AppState.assignments);
+          }
+          if (data.exams) {
+            AppState.exams = data.exams;
+            storage.set('classSchedule_exams', AppState.exams);
+          }
+          if (data.settings) {
+            AppState.settings = { ...AppState.settings, ...data.settings };
+            storage.set('classSchedule_settings', AppState.settings);
+          }
+          
+          AppState.notify();
+          showToast('数据导入成功');
+        } catch (err) {
+          showToast('导入失败：文件格式错误', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+    
+    function clearAllData() {
+      if (!confirm('确定要清空所有数据吗？此操作不可恢复！')) return;
+      if (!confirm('再次确认：所有课程、作业、考试数据都将被删除！')) return;
+      
+      AppState.courses = [];
+      AppState.assignments = [];
+      AppState.exams = [];
+      AppState.settings.currentWeek = 1;
+      
+      storage.set('classSchedule_courses', []);
+      storage.set('classSchedule_assignments', []);
+      storage.set('classSchedule_exams', []);
+      
+      AppState.notify();
+      showToast('数据已清空');
+    }
+    
+    function copyShareLink() {
+      const { courses } = AppState;
+      const shareData = encodeURIComponent(JSON.stringify(courses));
+      const shareLink = window.location.origin + window.location.pathname + '#/?data=' + shareData;
+      
+      navigator.clipboard.writeText(shareLink).then(() => {
+        showToast('链接已复制到剪贴板');
+      }).catch(() => {
+        // Fallback
+        const textarea = document.createElement('textarea');
+        textarea.value = shareLink;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('链接已复制');
+      });
+    }
+
+    // ========== Main Render ==========
+    
+    function render() {
+      const app = document.getElementById('app');
+      
+      let html = '';
+      
+      switch (AppState.currentPage) {
+        case 'home':
+          html = renderHomePage();
+          break;
+        case 'manage':
+          html = renderManagePage();
+          break;
+        case 'course':
+          html = renderCourseDetailPage();
+          break;
+        case 'settings':
+          html = renderSettingsPage();
+          break;
+        case 'share':
+          html = renderSharePage();
+          break;
+        default:
+          html = renderHomePage();
+      }
+      
+      app.innerHTML = html;
+    }
+
+    // ========== Initialize ==========
+    
+    function init() {
+      AppState.initFromHash();
+      
+      // Handle share data from URL
+      const hash = window.location.hash;
+      if (hash.includes('?data=')) {
+        try {
+          const dataStr = decodeURIComponent(hash.split('?data=')[1]);
+          const courses = JSON.parse(dataStr);
+          if (Array.isArray(courses) && courses.length > 0) {
+            if (confirm(`检测到分享的${courses.length}门课程，是否导入？`)) {
+              courses.forEach(c => {
+                if (!AppState.courses.find(existing => 
+                  existing.name === c.name && existing.dayOfWeek === c.dayOfWeek && existing.timeSlot === c.timeSlot
+                )) {
+                  AppState.courses.push(c);
+                }
+              });
+              storage.set('classSchedule_courses', AppState.courses);
+              showToast(`成功导入${courses.length}门课程`);
+            }
+          }
+        } catch (e) {
+          console.warn('Failed to parse share data:', e);
+        }
+      }
+      
+      // Subscribe to state changes
+      AppState.subscribe(render);
+      
+      // Handle hash changes
+      window.addEventListener('hashchange', () => {
+        AppState.initFromHash();
+        render();
+      });
+      
+      // Initial render
+      render();
+      
+      console.log('✅ 班级课表助手加载成功!');
+    }
+    
+    // Start the app
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
