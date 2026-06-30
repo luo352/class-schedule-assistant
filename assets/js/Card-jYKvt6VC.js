@@ -1,0 +1,1 @@
+import{j as e}from"./charts-DlIw37Ay.js";const n=({children:s,className:d="",padding:o="md"})=>{const t={none:"",sm:"p-3",md:"p-4",lg:"p-6"};return e.jsx("div",{className:`bg-white rounded-lg shadow-md ${t[o]} ${d}`,children:s})};export{n as C};
