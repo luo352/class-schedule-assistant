@@ -1,0 +1,60 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "构建前端项目",
+      "type": "shell",
+      "command": "npm run build",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "安装前端依赖",
+      "type": "shell",
+      "command": "npm install",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "安装后端依赖",
+      "type": "shell",
+      "command": "npm install",
+      "args": [],
+      "cwd": "${workspaceFolder}/backend",
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "一键部署",
+      "type": "shell",
+      "command": "${workspaceFolder}/deploy.sh",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ]
+}

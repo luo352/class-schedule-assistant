@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "启动后端服务",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/server.js",
+      "cwd": "${workspaceFolder}/backend",
+      "port": 3001,
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "启动前端预览",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/vite/bin/vite.js",
+      "args": ["preview", "--host", "0.0.0.0", "--port", "8085"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "一键启动前后端",
+      "type": "compound",
+      "configurations": ["启动后端服务", "启动前端预览"],
+      "preLaunchTask": "构建前端项目"
+    }
+  ]
+}

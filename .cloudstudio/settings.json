@@ -1,0 +1,19 @@
+{
+  "portMapping": [
+    {
+      "port": 8085,
+      "name": "班级助手",
+      "description": "前端页面与后端API统一入口",
+      "preview": true
+    }
+  ],
+  "workspaceFolder": ".",
+  "terminal.integrated.shell.windows": "powershell.exe",
+  "terminal.integrated.shell.linux": "/bin/bash",
+  "terminal.integrated.shell.osx": "/bin/bash",
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/dist": true
+  }
+}
