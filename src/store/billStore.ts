@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import { Bill, BillFormData, BillFilter, MonthlyStatistics } from '@/types';
 import { get as httpGet, post, put, del } from '@/utils/request';
 
@@ -20,7 +21,9 @@ interface BillState {
   getFilteredBills: () => Bill[];
 }
 
-export const useBillStore = create<BillState>((set, get) => ({
+export const useBillStore = create<BillState>()(
+  persist(
+    (set, get) => ({
   bills: [],
   filter: {},
   statistics: null,
@@ -123,4 +126,8 @@ export const useBillStore = create<BillState>((set, get) => ({
       return true;
     });
   }
-}));
+}),
+  {
+    name: 'bill-storage'
+  }
+));

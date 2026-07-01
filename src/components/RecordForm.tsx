@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { X } from 'lucide-react';
@@ -12,7 +12,7 @@ interface RecordFormProps {
   editBill?: Bill | null;
 }
 
-export const RecordForm: React.FC<RecordFormProps> = ({ isOpen, onClose, onSubmit, editBill }) => {
+export const RecordForm: React.FC<RecordFormProps> = memo(({ isOpen, onClose, onSubmit, editBill }) => {
   const [formData, setFormData] = useState<BillFormData>({
     amount: '',
     category: '',
@@ -168,4 +168,6 @@ export const RecordForm: React.FC<RecordFormProps> = ({ isOpen, onClose, onSubmi
       </div>
     </Modal>
   );
-};
+});
+
+RecordForm.displayName = 'RecordForm';

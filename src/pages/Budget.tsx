@@ -250,32 +250,6 @@ export const BudgetPage: React.FC = () => {
         </div>
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-50">
-        <div className="flex items-center justify-around py-2">
-          <button
-            onClick={() => navigate('/')}
-            className="flex flex-col items-center gap-1 px-4 py-2 text-gray-500 hover:text-blue-500"
-          >
-            <CheckCircle size={24} />
-            <span className="text-xs">课表</span>
-          </button>
-          <button
-            onClick={() => navigate('/finance')}
-            className="flex flex-col items-center gap-1 px-4 py-2 text-gray-500 hover:text-blue-500"
-          >
-            <Plus size={24} />
-            <span className="text-xs">记账</span>
-          </button>
-          <button
-            onClick={() => navigate('/budget')}
-            className="flex flex-col items-center gap-1 px-4 py-2 text-blue-500"
-          >
-            <AlertCircle size={24} />
-            <span className="text-xs">预算</span>
-          </button>
-        </div>
-      </nav>
-
       <Modal isOpen={isModalOpen} onClose={() => {
         setIsModalOpen(false);
         setEditingBudget(null);

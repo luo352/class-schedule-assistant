@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { MobileNav } from '@/components/MobileNav';
+import { DesktopNav } from '@/components/DesktopNav';
 
 const Home = lazy(() => import('@/pages/Home').then(m => ({ default: m.Home })));
 const Manage = lazy(() => import('@/pages/Manage').then(m => ({ default: m.Manage })));
@@ -44,21 +45,24 @@ export const AppRouter: React.FC = () => {
   return (
     <Router>
       <Suspense fallback={<Loading />}>
-        <Routes>
-          <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-          <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-          <Route path="/manage" element={<ProtectedRoute><Manage /></ProtectedRoute>} />
-          <Route path="/course/:id" element={<ProtectedRoute><CourseDetail /></ProtectedRoute>} />
-          <Route path="/data" element={<ProtectedRoute><DataManagement /></ProtectedRoute>} />
-          <Route path="/map" element={<ProtectedRoute><MapPage /></ProtectedRoute>} />
-          <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-          <Route path="/finance" element={<ProtectedRoute><Finance /></ProtectedRoute>} />
-          <Route path="/statistics" element={<ProtectedRoute><Statistics /></ProtectedRoute>} />
-          <Route path="/budget" element={<ProtectedRoute><Budget /></ProtectedRoute>} />
-          <Route path="/share" element={<Share />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        {isAuthenticated && <DesktopNav />}
+        <div className={isAuthenticated ? "md:ml-64" : ""}>
+          <Routes>
+            <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+            <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+            <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+            <Route path="/manage" element={<ProtectedRoute><Manage /></ProtectedRoute>} />
+            <Route path="/course/:id" element={<ProtectedRoute><CourseDetail /></ProtectedRoute>} />
+            <Route path="/data" element={<ProtectedRoute><DataManagement /></ProtectedRoute>} />
+            <Route path="/map" element={<ProtectedRoute><MapPage /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+            <Route path="/finance" element={<ProtectedRoute><Finance /></ProtectedRoute>} />
+            <Route path="/statistics" element={<ProtectedRoute><Statistics /></ProtectedRoute>} />
+            <Route path="/budget" element={<ProtectedRoute><Budget /></ProtectedRoute>} />
+            <Route path="/share" element={<Share />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </div>
         {isAuthenticated && <MobileNav />}
       </Suspense>
     </Router>

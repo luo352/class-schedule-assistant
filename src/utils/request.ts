@@ -59,15 +59,18 @@ async function executeRequest<T>(url: string, options: RequestOptions): Promise<
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 
   let authToken = null;
+  let csrfToken = null;
   if (!skipAuth) {
     try {
       const authStorage = localStorage.getItem('auth-storage');
       if (authStorage) {
         const parsed = JSON.parse(authStorage);
-        authToken = parsed.token;
+        authToken = parsed.state?.token || parsed.token;
+        csrfToken = parsed.state?.csrfToken || parsed.csrfToken;
       }
     } catch {
       authToken = null;
+      csrfToken = null;
     }
   }
 
@@ -77,6 +80,7 @@ async function executeRequest<T>(url: string, options: RequestOptions): Promise<
       headers: {
         'Content-Type': 'application/json',
         ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        ...(csrfToken && method !== 'GET' ? { 'X-CSRF-Token': csrfToken } : {}),
         ...headers
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,

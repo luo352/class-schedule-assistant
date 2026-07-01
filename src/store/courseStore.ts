@@ -79,6 +79,7 @@ export const useCourseStore = create<CourseState>()(
         try {
           await put(`${API_BASE}/${id}`, updatedCourse);
         } catch (error) {
+          console.error('Failed to update course:', error);
         }
 
         set({
@@ -94,6 +95,7 @@ export const useCourseStore = create<CourseState>()(
         try {
           await del(`${API_BASE}/${id}`);
         } catch (error) {
+          console.error('Failed to delete course:', error);
         }
         set({ courses: get().courses.filter(course => course.id !== id) });
       },

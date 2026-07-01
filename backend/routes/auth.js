@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { generateToken } = require('../middleware/auth');
+const { generateCsrfToken } = require('../middleware/csrf');
 const router = express.Router();
 const Database = require('better-sqlite3');
 const path = require('path');
@@ -43,10 +44,12 @@ router.post('/register', (req, res) => {
 
     const user = db.prepare('SELECT id, username, role, created_at FROM users WHERE id = ?').get(result.lastInsertRowid);
     
+    const csrfToken = generateCsrfToken(user.id);
     res.status(201).json({
       message: 'Registration successful',
       user,
-      token: generateToken(user.id, user.username, user.role)
+      token: generateToken(user.id, user.username, user.role),
+      csrfToken
     });
   } catch (error) {
     console.error('Registration error:', error);
@@ -79,10 +82,12 @@ router.post('/login', (req, res) => {
       created_at: user.created_at
     };
 
+    const csrfToken = generateCsrfToken(user.id);
     res.status(200).json({
       message: 'Login successful',
       user: safeUser,
-      token: generateToken(user.id, user.username, user.role)
+      token: generateToken(user.id, user.username, user.role),
+      csrfToken
     });
   } catch (error) {
     console.error('Login error:', error);

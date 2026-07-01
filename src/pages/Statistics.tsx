@@ -3,12 +3,26 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/common/Card';
 import { useBillStore } from '@/store/billStore';
 import { ArrowUpRight, ArrowDownRight, Wallet } from 'lucide-react';
-import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title } from 'chart.js';
-import { Pie, Bar } from 'react-chartjs-2';
-
-ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title);
 
 export const Statistics: React.FC = () => {
+  const [Pie, setPie] = useState<typeof import('react-chartjs-2').Pie | null>(null);
+  const [Bar, setBar] = useState<typeof import('react-chartjs-2').Bar | null>(null);
+
+  useEffect(() => {
+    const loadCharts = async () => {
+      try {
+        const { Chart: ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title } = await import('chart.js');
+        ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title);
+        
+        const { Pie: PieComponent, Bar: BarComponent } = await import('react-chartjs-2');
+        setPie(PieComponent);
+        setBar(BarComponent);
+      } catch (error) {
+        console.error('Failed to load chart libraries:', error);
+      }
+    };
+    loadCharts();
+  }, []);
   const navigate = useNavigate();
   const { statistics, loadStatistics, isLoading } = useBillStore();
   const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
@@ -190,7 +204,11 @@ export const Statistics: React.FC = () => {
                   <h3 className="text-lg font-semibold text-gray-800 mb-4">支出分类占比</h3>
                   {expenseStats.length > 0 ? (
                     <div className="h-64">
-                      <Pie data={pieChartData} options={pieOptions} />
+                      {Pie ? (
+                        <Pie data={pieChartData} options={pieOptions} />
+                      ) : (
+                        <div className="flex items-center justify-center h-full text-gray-400">加载中...</div>
+                      )}
                     </div>
                   ) : (
                     <div className="text-center py-12 text-gray-500">暂无支出数据</div>
@@ -201,7 +219,11 @@ export const Statistics: React.FC = () => {
                   <h3 className="text-lg font-semibold text-gray-800 mb-4">收支趋势</h3>
                   {statistics.monthlyTrend.length > 0 ? (
                     <div className="h-64">
-                      <Bar data={monthlyTrendData()} options={barOptions} />
+                      {Bar ? (
+                        <Bar data={monthlyTrendData()} options={barOptions} />
+                      ) : (
+                        <div className="flex items-center justify-center h-full text-gray-400">加载中...</div>
+                      )}
                     </div>
                   ) : (
                     <div className="text-center py-12 text-gray-500">暂无趋势数据</div>
@@ -262,32 +284,6 @@ export const Statistics: React.FC = () => {
           )}
         </div>
       </main>
-
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-50">
-        <div className="flex items-center justify-around py-2">
-          <button
-            onClick={() => navigate('/')}
-            className="flex flex-col items-center gap-1 px-4 py-2 text-gray-500 hover:text-blue-500"
-          >
-            <Wallet size={24} />
-            <span className="text-xs">课表</span>
-          </button>
-          <button
-            onClick={() => navigate('/finance')}
-            className="flex flex-col items-center gap-1 px-4 py-2 text-gray-500 hover:text-blue-500"
-          >
-            <Wallet size={24} />
-            <span className="text-xs">记账</span>
-          </button>
-          <button
-            onClick={() => navigate('/statistics')}
-            className="flex flex-col items-center gap-1 px-4 py-2 text-blue-500"
-          >
-            <ArrowUpRight size={24} />
-            <span className="text-xs">统计</span>
-          </button>
-        </div>
-      </nav>
     </div>
   );
 };

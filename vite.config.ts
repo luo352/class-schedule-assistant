@@ -13,7 +13,9 @@ export default defineConfig(({ mode }) => {
         algorithm: 'gzip',
         threshold: 1024,
         minRatio: 0.8,
-        deleteOriginFile: false
+        deleteOriginFile: false,
+        verbose: true,
+        filter: /\.(js|css|html|svg)$/i
       })
     ],
     resolve: {
@@ -40,8 +42,15 @@ export default defineConfig(({ mode }) => {
     },
     preview: {
       host: '0.0.0.0',
-      port: 8085,
-      strictPort: true
+      port: parseInt(env.VITE_PORT || '8085', 10),
+      strictPort: true,
+      proxy: {
+        '/api': {
+          target: env.VITE_API_URL || 'http://localhost:3001',
+          changeOrigin: true,
+          secure: false
+        }
+      }
     },
     build: {
       outDir: 'dist',

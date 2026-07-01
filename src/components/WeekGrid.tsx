@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, memo } from 'react';
 import { Course } from '@/types';
 import { WEEK_DAYS, TIME_SLOTS, parseTimeSlot } from '@/constants/timeSlots';
 import { CourseCard } from './CourseCard';
@@ -8,7 +8,7 @@ interface WeekGridProps {
   currentWeek: number;
 }
 
-export const WeekGrid: React.FC<WeekGridProps> = ({ courses, currentWeek }) => {
+export const WeekGrid: React.FC<WeekGridProps> = memo(({ courses, currentWeek }) => {
   const weekCourses = useMemo(() => {
     return courses.filter(course => course.weeks.includes(currentWeek));
   }, [courses, currentWeek]);
@@ -64,4 +64,6 @@ export const WeekGrid: React.FC<WeekGridProps> = ({ courses, currentWeek }) => {
       </div>
     </div>
   );
-};
+});
+
+WeekGrid.displayName = 'WeekGrid';

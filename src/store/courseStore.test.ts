@@ -1,15 +1,17 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useCourseStore } from '../store/courseStore';
+import { STORAGE_KEYS } from '../types';
 
 describe('CourseStore', () => {
   beforeEach(() => {
+    localStorage.removeItem(STORAGE_KEYS.COURSES);
     useCourseStore.setState({ courses: [] });
   });
 
-  it('should add a course', () => {
+  it('should add a course', async () => {
     const { addCourse } = useCourseStore.getState();
     
-    addCourse({
+    await addCourse({
       name: '高等数学',
       teacher: '张老师',
       classroom: 'A101',
@@ -25,10 +27,10 @@ describe('CourseStore', () => {
     expect(state.courses[0].classroom).toBe('A101');
   });
 
-  it('should update a course', () => {
+  it('should update a course', async () => {
     const { addCourse, updateCourse } = useCourseStore.getState();
     
-    addCourse({
+    await addCourse({
       name: '高等数学',
       teacher: '张老师',
       classroom: 'A101',
@@ -39,7 +41,7 @@ describe('CourseStore', () => {
 
     const id = useCourseStore.getState().courses[0].id;
     
-    updateCourse(id, {
+    await updateCourse(id, {
       name: '高等数学（下）',
       teacher: '李老师',
       classroom: 'B202',
@@ -54,10 +56,10 @@ describe('CourseStore', () => {
     expect(course?.classroom).toBe('B202');
   });
 
-  it('should delete a course', () => {
+  it('should delete a course', async () => {
     const { addCourse, deleteCourse } = useCourseStore.getState();
     
-    addCourse({
+    await addCourse({
       name: '高等数学',
       teacher: '张老师',
       classroom: 'A101',
@@ -68,7 +70,7 @@ describe('CourseStore', () => {
 
     const id = useCourseStore.getState().courses[0].id;
     
-    deleteCourse(id);
+    await deleteCourse(id);
 
     expect(useCourseStore.getState().courses.length).toBe(0);
   });
@@ -108,10 +110,10 @@ describe('CourseStore', () => {
     expect(useCourseStore.getState().courses.length).toBe(2);
   });
 
-  it('should get course by id', () => {
+  it('should get course by id', async () => {
     const { addCourse, getCourseById } = useCourseStore.getState();
     
-    addCourse({
+    await addCourse({
       name: '高等数学',
       teacher: '张老师',
       classroom: 'A101',

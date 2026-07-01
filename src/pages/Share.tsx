@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { WeekGrid } from '@/components/WeekGrid';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
-import { generateScheduleImage, downloadImage, copyImageToClipboard, generateShareLink } from '@/utils/shareUtils';
+
 import { ArrowLeft, Download, Link, Image } from 'lucide-react';
 
 export const Share: React.FC = () => {
@@ -16,20 +16,23 @@ export const Share: React.FC = () => {
   const [shareLink, setShareLink] = useState<string | null>(null);
 
   const handleGenerateImage = async () => {
+    const { generateScheduleImage } = await import('@/utils/shareUtils');
     const url = await generateScheduleImage('schedule-grid');
     if (url) {
       setImageUrl(url);
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (imageUrl) {
+      const { downloadImage } = await import('@/utils/shareUtils');
       downloadImage(imageUrl, `schedule-week-${settings.currentWeek}.png`);
     }
   };
 
   const handleCopyImage = async () => {
     if (imageUrl) {
+      const { copyImageToClipboard } = await import('@/utils/shareUtils');
       const success = await copyImageToClipboard(imageUrl);
       if (success) {
         alert('图片已复制到剪贴板');
@@ -39,7 +42,8 @@ export const Share: React.FC = () => {
     }
   };
 
-  const handleGenerateLink = () => {
+  const handleGenerateLink = async () => {
+    const { generateShareLink } = await import('@/utils/shareUtils');
     const link = generateShareLink(courses);
     setShareLink(link);
   };

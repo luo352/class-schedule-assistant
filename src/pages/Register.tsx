@@ -45,7 +45,7 @@ export const Register: React.FC = () => {
       });
 
       if (response.data && response.data.token) {
-        register(response.data.token, response.data.user);
+        register(response.data.token, response.data.user, response.data.csrfToken);
         toast('注册成功');
         navigate('/');
       } else {
@@ -65,7 +65,7 @@ export const Register: React.FC = () => {
           <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 mobile:w-12 mobile:h-12 mobile:mb-3">
             <span className="text-white text-2xl font-bold mobile:text-xl">课</span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-800 mobile:text-xl">班级助手</h1>
+          <h1 className="text-2xl font-bold text-gray-800 mobile:text-xl">班级课表助手</h1>
           <p className="text-gray-500 mt-2 text-sm">创建您的账户</p>
         </div>
 
